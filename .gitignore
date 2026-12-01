@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+.turbo/
+.env
+.env.local
+*.log
+coverage/
+.vscode/
+.idea/
+prisma/migrations/dev.db
+.DS_Store
+web-build/
+.vite/
+playwright-report/
+test-results/

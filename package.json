@@ -1,0 +1,36 @@
+{
+  "name": "veritest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Veritest (QA Intelligence Hub) — AI-assisted QA engineering platform monorepo, scaffolded per TRD v1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "db:migrate": "npm run prisma:migrate --workspace=apps/api",
+    "db:generate": "npm run prisma:generate --workspace=apps/api"
+  },
+  "prisma": {
+    "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"
+  },
+  "devDependencies": {
+    "turbo": "^2.1.2",
+    "typescript": "^5.6.2",
+    "@typescript-eslint/eslint-plugin": "^8.7.0",
+    "@typescript-eslint/parser": "^8.7.0",
+    "eslint": "^9.11.1",
+    "prettier": "^3.3.3",
+    "ts-node": "^10.9.2",
+    "@prisma/client": "^5.19.1",
+    "prisma": "^5.19.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

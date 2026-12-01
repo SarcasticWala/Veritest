@@ -1,0 +1,17 @@
+﻿{
+  "name": "@veritest/agent-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agent registry contracts and orchestration primitives (TRD Section 3): one registry for all 44 catalogued agent definitions.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsc -p tsconfig.json --watch"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.6.2"
+  }
+}

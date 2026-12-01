@@ -1,0 +1,365 @@
+// Veritest core data model — TRD Section 4, as corrected (Finding is one shared table
+// across API/code/requirement findings; DocumentChunk.embedding uses Unsupported("vector(n)")
+// because Prisma has no native pgvector column type — similarity search goes through
+// apps/api/src/common/database/vector.repository.ts via $queryRaw, not the generated client.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AgentWave {
+  mvp
+  phase2
+  phase3
+}
+
+enum AgentDomain {
+  requirements
+  test_design
+  api
+  automation
+  execution
+  defects
+  release
+  specialist
+}
+
+enum RunStatus {
+  queued
+  running
+  succeeded
+  failed
+  cancelled
+  needs_review
+}
+
+enum ReviewStatus {
+  draft
+  approved
+  rejected
+  edited
+  superseded
+}
+
+model Workspace {
+  id           String   @id @default(uuid())
+  name         String
+  plan         String   @default("pilot")
+  policyConfig Json     @default("{}") @map("policy_config")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  members              WorkspaceMember[]
+  projects             Project[]
+  integrationConnections IntegrationConnection[]
+  auditEvents          AuditEvent[]
+
+  @@map("workspaces")
+}
+
+model WorkspaceMember {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  userId      String   @map("user_id")
+  role        String
+  status      String   @default("active")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+
+  @@index([workspaceId])
+  @@index([userId])
+  @@map("workspace_members")
+}
+
+model Project {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  name        String
+  description String?
+  settings    Json     @default("{}")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  workspace         Workspace           @relation(fields: [workspaceId], references: [id])
+  members           ProjectMember[]
+  sources           SourceArtifact[]
+  requirements      Requirement[]
+  agentRuns         AgentRun[]
+  testCases         TestCase[]
+  executionRuns     ExecutionRun[]
+  defectDrafts      DefectDraft[]
+  workflowDefs      WorkflowDefinition[]
+
+  @@index([workspaceId])
+  @@map("projects")
+}
+
+model ProjectMember {
+  id        String @id @default(uuid())
+  projectId String @map("project_id")
+  userId    String @map("user_id")
+  role      String
+
+  project Project @relation(fields: [projectId], references: [id])
+
+  @@index([projectId])
+  @@index([userId])
+  @@map("project_members")
+}
+
+model SourceArtifact {
+  id             String   @id @default(uuid())
+  projectId      String   @map("project_id")
+  type           String
+  name           String
+  storageKey     String   @map("storage_key")
+  checksum       String
+  version        Int      @default(1)
+  uploadedBy     String   @map("uploaded_by")
+  classification String   @default("internal")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  project Project         @relation(fields: [projectId], references: [id])
+  chunks  DocumentChunk[]
+
+  @@index([projectId])
+  @@map("source_artifacts")
+}
+
+model DocumentChunk {
+  id            String                   @id @default(uuid())
+  sourceId      String                   @map("source_id")
+  chunkIndex    Int                      @map("chunk_index")
+  text          String
+  embedding     Unsupported("vector(1536)")?
+  sourceLocator String                   @map("source_locator")
+  accessScope   Json                     @default("{}") @map("access_scope")
+
+  source SourceArtifact @relation(fields: [sourceId], references: [id])
+
+  @@index([sourceId])
+  @@map("document_chunks")
+}
+
+model Requirement {
+  id                 String   @id @default(uuid())
+  projectId          String   @map("project_id")
+  externalKey        String?  @map("external_key")
+  title              String
+  description        String
+  acceptanceCriteria String?  @map("acceptance_criteria")
+  version            Int      @default(1)
+  status             String   @default("draft")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  project    Project      @relation(fields: [projectId], references: [id])
+  traceLinks TraceLink[]
+
+  @@index([projectId])
+  @@map("requirements")
+}
+
+model AgentDefinition {
+  id          String      @id @default(uuid())
+  key         String      @unique
+  name        String
+  version     String
+  domain      AgentDomain
+  wave        AgentWave
+  inputSchema Json        @map("input_schema")
+  outputSchema Json       @map("output_schema")
+  promptRef   String?     @map("prompt_ref")
+  tools       Json        @default("[]")
+  modelPolicy Json        @default("{}") @map("model_policy")
+  enabled     Boolean     @default(false)
+
+  runs AgentRun[]
+
+  @@map("agent_definitions")
+}
+
+model AgentRun {
+  id            String    @id @default(uuid())
+  projectId     String    @map("project_id")
+  agentId       String    @map("agent_id")
+  agentVersion  String    @map("agent_version")
+  status        RunStatus @default(queued)
+  initiatedBy   String    @map("initiated_by")
+  startedAt     DateTime? @map("started_at")
+  finishedAt    DateTime? @map("finished_at")
+  usage         Json      @default("{}")
+
+  project Project         @relation(fields: [projectId], references: [id])
+  agent   AgentDefinition @relation(fields: [agentId], references: [id])
+  steps   AgentRunStep[]
+  findings Finding[]
+
+  @@index([projectId])
+  @@index([agentId])
+  @@map("agent_runs")
+}
+
+model AgentRunStep {
+  id        String   @id @default(uuid())
+  runId     String   @map("run_id")
+  stepKey   String   @map("step_key")
+  status    String
+  attempt   Int      @default(1)
+  inputRef  String?  @map("input_ref")
+  outputRef String?  @map("output_ref")
+  error     String?
+
+  run AgentRun @relation(fields: [runId], references: [id])
+
+  @@index([runId])
+  @@map("agent_run_steps")
+}
+
+// Shared across API findings, code findings and requirement findings (category discriminates) —
+// deliberately ONE table/module, not split per domain (TRD Section 4 correction).
+model Finding {
+  id           String       @id @default(uuid())
+  runId        String       @map("run_id")
+  category     String
+  severity     String?
+  description  String
+  confidence   Float?
+  sourceRefs   Json         @default("[]") @map("source_refs")
+  reviewStatus ReviewStatus @default(draft) @map("review_status")
+  createdAt    DateTime     @default(now()) @map("created_at")
+
+  run AgentRun @relation(fields: [runId], references: [id])
+
+  @@index([runId])
+  @@index([category])
+  @@map("findings")
+}
+
+model TestCase {
+  id             String   @id @default(uuid())
+  projectId      String   @map("project_id")
+  externalKey    String?  @map("external_key")
+  title          String
+  preconditions  String?
+  steps          Json     @default("[]")
+  expectedResults Json    @default("[]") @map("expected_results")
+  priority       String   @default("medium")
+  status         String   @default("draft")
+
+  project    Project     @relation(fields: [projectId], references: [id])
+  traceLinks TraceLink[]
+
+  @@index([projectId])
+  @@map("test_cases")
+}
+
+model TraceLink {
+  id           String @id @default(uuid())
+  sourceType   String @map("source_type")
+  sourceId     String @map("source_id")
+  targetType   String @map("target_type")
+  targetId     String @map("target_id")
+  relationship String
+
+  requirement Requirement? @relation(fields: [sourceId], references: [id], map: "trace_link_requirement_fk")
+  testCase    TestCase?    @relation(fields: [targetId], references: [id], map: "trace_link_testcase_fk")
+
+  @@index([sourceId])
+  @@index([targetId])
+  @@map("trace_links")
+}
+
+model ExecutionRun {
+  id           String   @id @default(uuid())
+  projectId    String   @map("project_id")
+  sourceSystem String   @map("source_system")
+  build        String?
+  environment  String?
+  startedAt    DateTime @default(now()) @map("started_at")
+  status       String   @default("completed")
+
+  project Project      @relation(fields: [projectId], references: [id])
+  results TestResult[]
+
+  @@index([projectId])
+  @@map("execution_runs")
+}
+
+model TestResult {
+  id              String   @id @default(uuid())
+  executionRunId  String   @map("execution_run_id")
+  testKey         String   @map("test_key")
+  outcome         String
+  duration        Int?
+  errorSignature  String?  @map("error_signature")
+  evidenceRefs    Json     @default("[]") @map("evidence_refs")
+
+  executionRun ExecutionRun @relation(fields: [executionRunId], references: [id])
+
+  @@index([executionRunId])
+  @@map("test_results")
+}
+
+model DefectDraft {
+  id         String   @id @default(uuid())
+  projectId  String   @map("project_id")
+  runId      String?  @map("run_id")
+  title      String
+  fieldsJson Json     @map("fields_json")
+  status     String   @default("draft")
+  approvedBy String?  @map("approved_by")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  project Project @relation(fields: [projectId], references: [id])
+
+  @@index([projectId])
+  @@map("defect_drafts")
+}
+
+model WorkflowDefinition {
+  id             String   @id @default(uuid())
+  projectId      String   @map("project_id")
+  name           String
+  stepAgentIds   Json     @default("[]") @map("step_agent_ids")
+  approvalGates  Json     @default("[]") @map("approval_gates")
+  version        Int      @default(1)
+
+  project Project @relation(fields: [projectId], references: [id])
+
+  @@index([projectId])
+  @@map("workflow_definitions")
+}
+
+model IntegrationConnection {
+  id               String   @id @default(uuid())
+  workspaceId      String   @map("workspace_id")
+  provider         String
+  encryptedSecretRef String @map("encrypted_secret_ref")
+  scopes           Json     @default("[]")
+  status           String   @default("disconnected")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+
+  @@index([workspaceId])
+  @@map("integration_connections")
+}
+
+model AuditEvent {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  actorId     String   @map("actor_id")
+  action      String
+  targetType  String   @map("target_type")
+  targetId    String   @map("target_id")
+  timestamp   DateTime @default(now())
+  outcome     String
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+
+  @@index([workspaceId])
+  @@index([targetType, targetId])
+  @@map("audit_events")
+}
