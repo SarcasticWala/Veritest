@@ -18,16 +18,16 @@ export interface FindingDTO {
 }
 
 export interface TestCaseDTO {
-  caseId: string;
+  id: string;
+  projectId: string;
+  externalKey?: string;
   title: string;
-  objective?: string;
   preconditions?: string;
   steps: string[];
   expectedResults: string[];
-  testType?: string;
   priority: 'low' | 'medium' | 'high';
-  requirementRefs: string[];
-  reviewStatus: FindingDTO['reviewStatus'];
+  status: 'draft' | 'approved' | 'rejected' | 'edited';
+  requirementId?: string;
 }
 
 export interface DefectDraftDTO {

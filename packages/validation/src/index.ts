@@ -56,8 +56,27 @@ export const requirementReviewOutputSchema = z.object({
   summary: z.string(),
 });
 
+export const testCaseGenerationOutputSchema = z.object({
+  testCases: z.array(
+    z.object({
+      title: z.string().min(1),
+      preconditions: z.string().optional(),
+      steps: z.array(z.string()).default([]),
+      expectedResults: z.array(z.string()).default([]),
+      priority: z.enum(['low', 'medium', 'high']).default('medium'),
+    }),
+  ),
+  summary: z.string(),
+});
+
+export const reviewTestCaseRequestSchema = z.object({
+  status: z.enum(['approved', 'rejected', 'edited']),
+});
+
 export type FindingInput = z.infer<typeof findingSchema>;
 export type AgentRunRequestInput = z.infer<typeof agentRunRequestSchema>;
 export type RequirementInput = z.infer<typeof requirementSchema>;
 export type ReviewFindingRequestInput = z.infer<typeof reviewFindingRequestSchema>;
 export type RequirementReviewOutputInput = z.infer<typeof requirementReviewOutputSchema>;
+export type TestCaseGenerationOutputInput = z.infer<typeof testCaseGenerationOutputSchema>;
+export type ReviewTestCaseRequestInput = z.infer<typeof reviewTestCaseRequestSchema>;

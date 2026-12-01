@@ -67,3 +67,5 @@ export class InMemoryAgentRegistry implements AgentRegistry {
 export * from './jobs';
 export * from './agents/requirement-review/types';
 export * from './agents/requirement-review/heuristic';
+export * from './agents/test-case-generation/types';
+export * from './agents/test-case-generation/heuristic';

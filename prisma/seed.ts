@@ -69,9 +69,33 @@ async function main(): Promise<void> {
       key: 'test_case_generation',
       name: 'Test Case Generation',
       domain: 'test_design',
-      inputSchema: {},
-      outputSchema: {},
-      enabled: false,
+      inputSchema: {
+        type: 'object',
+        required: ['requirementId'],
+        properties: { requirementId: { type: 'string', format: 'uuid' } },
+      },
+      outputSchema: {
+        type: 'object',
+        required: ['testCases', 'summary'],
+        properties: {
+          testCases: {
+            type: 'array',
+            items: {
+              type: 'object',
+              required: ['title', 'steps', 'expectedResults', 'priority'],
+              properties: {
+                title: { type: 'string' },
+                preconditions: { type: 'string' },
+                steps: { type: 'array', items: { type: 'string' } },
+                expectedResults: { type: 'array', items: { type: 'string' } },
+                priority: { type: 'string', enum: ['low', 'medium', 'high'] },
+              },
+            },
+          },
+          summary: { type: 'string' },
+        },
+      },
+      enabled: true,
     },
     {
       key: 'api_contract_analysis',
