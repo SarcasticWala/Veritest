@@ -10,13 +10,14 @@ export class PrismaAgentRunsRepository implements AgentRunsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async findById(id: string): Promise<AgentRun | null> {
-    const record = await this.prisma.agentRun.findUnique({ where: { id } });
+    const record = await this.prisma.agentRun.findUnique({ where: { id }, include: { steps: true } });
     return record ? AgentRunsMapper.toDomain(record) : null;
   }
 
   async list(filter?: AgentRunFilter): Promise<AgentRun[]> {
     const records = await this.prisma.agentRun.findMany({
       where: { projectId: filter?.projectId },
+      include: { steps: true },
     });
     return records.map(AgentRunsMapper.toDomain);
   }

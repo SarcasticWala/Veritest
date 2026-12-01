@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { DEMO_PROJECT_ID } from '../../../shared/dev-defaults';
 import { RunStatusMark } from '@/shared/components/StatusMark';
 import { FindingsPanel } from '../components/FindingsPanel';
+import { PipelineView } from '../components/PipelineView';
 import { useListAgentRunsQuery } from '../api/agentRunsApi';
 
 const ACTIVE_STATUSES = new Set(['queued', 'running']);
@@ -56,7 +57,8 @@ export function AgentRunsPage(): JSX.Element {
                   <RunStatusMark status={run.status} className="shrink-0" />
                 </button>
                 {expanded && (
-                  <div className="border-t border-border px-4 py-4">
+                  <div className="space-y-4 border-t border-border px-4 py-4">
+                    <PipelineView run={run} />
                     <FindingsPanel runId={run.id} />
                   </div>
                 )}

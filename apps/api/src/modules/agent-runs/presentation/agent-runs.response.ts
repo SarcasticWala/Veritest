@@ -1,4 +1,4 @@
-import { AgentRun } from '../domain/entities/agent-run.entity';
+import { AgentRun, AgentRunStepSummary } from '../domain/entities/agent-run.entity';
 
 export class AgentRunResponse {
   id!: string;
@@ -10,6 +10,7 @@ export class AgentRunResponse {
   startedAt?: string | null;
   finishedAt?: string | null;
   usage!: Record<string, unknown>;
+  steps!: AgentRunStepSummary[];
 
   static fromDomain(run: AgentRun): AgentRunResponse {
     const response = new AgentRunResponse();
@@ -22,6 +23,7 @@ export class AgentRunResponse {
     response.startedAt = run.startedAt ? run.startedAt.toISOString() : null;
     response.finishedAt = run.finishedAt ? run.finishedAt.toISOString() : null;
     response.usage = run.usage;
+    response.steps = run.steps;
     return response;
   }
 }

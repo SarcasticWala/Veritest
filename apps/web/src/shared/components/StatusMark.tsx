@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 
-type MarkShape = 'outline' | 'filled' | 'struck' | 'bracketed' | 'dashed';
+export type MarkShape = 'outline' | 'filled' | 'struck' | 'bracketed' | 'dashed';
 
 export interface StatusMarkConfig {
   label: string;
@@ -32,8 +32,19 @@ export const RUN_STATUS_CONFIG: Record<string, StatusMarkConfig> = {
   cancelled: { label: 'Cancelled', shape: 'struck', colorClassName: 'text-destructive' },
 };
 
-function MarkGlyph({ shape }: { shape: MarkShape }) {
-  const common = { width: 10, height: 10, viewBox: '0 0 10 10', 'aria-hidden': true } as const;
+/** Pipeline-node states (not yet reached / in progress / done / failed) share the same mark
+ * language as review and run status — one visual grammar for every status in the app. */
+export const PIPELINE_NODE_CONFIG: Record<string, StatusMarkConfig> = {
+  pending: { label: '', shape: 'outline', colorClassName: 'text-muted-foreground' },
+  active: { label: '', shape: 'bracketed', colorClassName: 'text-running' },
+  done: { label: '', shape: 'filled', colorClassName: 'text-success' },
+  failed: { label: '', shape: 'struck', colorClassName: 'text-destructive' },
+};
+
+/** The bare glyph, with no label or pill chrome — for contexts (like pipeline nodes) that lay
+ * out their own per-item label rather than the fixed per-state label a StatusMark pill carries. */
+export function StatusGlyph({ shape, className }: { shape: MarkShape; className?: string }) {
+  const common = { width: 10, height: 10, viewBox: '0 0 10 10', 'aria-hidden': true, className } as const;
 
   switch (shape) {
     case 'outline':
@@ -100,7 +111,7 @@ export function StatusMark({
         className,
       )}
     >
-      <MarkGlyph shape={entry.shape} />
+      <StatusGlyph shape={entry.shape} />
       {entry.label}
     </span>
   );

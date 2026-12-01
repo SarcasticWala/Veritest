@@ -55,6 +55,14 @@ export interface RequirementDTO {
   createdAt: string;
 }
 
+export interface AgentRunStepDTO {
+  id: string;
+  stepKey: string;
+  status: string;
+  attempt: number;
+  error?: string;
+}
+
 export interface AgentRunDTO {
   id: string;
   projectId: string;
@@ -64,4 +72,5 @@ export interface AgentRunDTO {
   initiatedBy: string;
   startedAt?: string;
   finishedAt?: string;
+  steps: AgentRunStepDTO[];
 }
