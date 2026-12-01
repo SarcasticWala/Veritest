@@ -3,8 +3,9 @@ import { Job } from 'bullmq';
 import type { AgentDefinition, Prisma } from '@prisma/client';
 import type { AgentRunJobData } from '@veritest/agent-runtime';
 import { ModelGateway } from '@veritest/model-gateway';
-import { requirementReviewOutputSchema, testCaseGenerationOutputSchema } from '@veritest/validation';
+import { findingsOutputSchema, testCaseGenerationOutputSchema } from '@veritest/validation';
 import { prisma } from '../prisma';
+import { ApiContractAnalysisHeuristicProvider } from '../providers/api-contract-analysis.provider';
 import { RequirementReviewHeuristicProvider } from '../providers/requirement-review.provider';
 import { TestCaseGenerationHeuristicProvider } from '../providers/test-case-generation.provider';
 
@@ -39,7 +40,7 @@ async function handleRequirementReview({ job, definition, tx }: AgentHandlerCont
     schema: definition.outputSchema,
   });
 
-  const output = requirementReviewOutputSchema.parse(response.output);
+  const output = findingsOutputSchema.parse(response.output);
 
   for (const finding of output.findings) {
     await tx.finding.create({
@@ -105,6 +106,40 @@ async function handleTestCaseGeneration({ job, definition, tx }: AgentHandlerCon
   return { usage: response.usage };
 }
 
+async function handleApiContractAnalysis({ job, definition, tx }: AgentHandlerContext): Promise<{ usage: Record<string, unknown> }> {
+  const { specTitle, spec, previousSpec } = job.data.input as {
+    specTitle?: string;
+    spec?: Record<string, unknown>;
+    previousSpec?: Record<string, unknown> | null;
+  };
+  if (!specTitle || !spec) throw new Error('Job input is missing "specTitle" and/or "spec"');
+
+  const gateway = new ModelGateway(new ApiContractAnalysisHeuristicProvider());
+  const response = await gateway.run({
+    systemPrompt: `Run agent ${job.data.agentKey}@${job.data.agentVersion}`,
+    input: { specTitle, spec, previousSpec: previousSpec ?? null },
+    schema: definition.outputSchema,
+  });
+
+  const output = findingsOutputSchema.parse(response.output);
+
+  for (const finding of output.findings) {
+    await tx.finding.create({
+      data: {
+        runId: job.data.runId,
+        category: finding.category,
+        severity: finding.severity,
+        description: finding.description,
+        confidence: finding.confidence,
+        sourceRefs: finding.sourceRefs,
+        reviewStatus: 'draft',
+      },
+    });
+  }
+
+  return { usage: response.usage };
+}
+
 /**
  * Step 4–9 of the TRD's agent-run workflow, generalized across agent keys (TRD: "the same 8-step
  * workflow runs for all 44 agents — only the loaded definition/tools change"): load the agent
@@ -116,6 +151,7 @@ async function handleTestCaseGeneration({ job, definition, tx }: AgentHandlerCon
 const HANDLERS: Record<string, AgentHandler> = {
   requirement_review: handleRequirementReview,
   test_case_generation: handleTestCaseGeneration,
+  api_contract_analysis: handleApiContractAnalysis,
 };
 
 export async function processAgentRun(job: Job<AgentRunJobData>): Promise<{ ok: true; runId: string }> {

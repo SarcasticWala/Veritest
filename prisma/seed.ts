@@ -101,9 +101,43 @@ async function main(): Promise<void> {
       key: 'api_contract_analysis',
       name: 'API Contract Analysis',
       domain: 'api',
-      inputSchema: {},
-      outputSchema: {},
-      enabled: false,
+      inputSchema: {
+        type: 'object',
+        required: ['specTitle', 'spec'],
+        properties: {
+          specTitle: { type: 'string' },
+          spec: { type: 'object' },
+          previousSpec: { type: 'object' },
+        },
+      },
+      outputSchema: {
+        type: 'object',
+        required: ['findings', 'summary'],
+        properties: {
+          findings: {
+            type: 'array',
+            items: {
+              type: 'object',
+              required: ['category', 'description'],
+              properties: {
+                category: { type: 'string' },
+                severity: { type: 'string', enum: ['low', 'medium', 'high'] },
+                description: { type: 'string' },
+                confidence: { type: 'number', minimum: 0, maximum: 1 },
+                sourceRefs: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: { sourceId: { type: 'string' }, locator: { type: 'string' } },
+                  },
+                },
+              },
+            },
+          },
+          summary: { type: 'string' },
+        },
+      },
+      enabled: true,
     },
     {
       key: 'automation_code_review',

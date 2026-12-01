@@ -77,6 +77,11 @@ export type FindingInput = z.infer<typeof findingSchema>;
 export type AgentRunRequestInput = z.infer<typeof agentRunRequestSchema>;
 export type RequirementInput = z.infer<typeof requirementSchema>;
 export type ReviewFindingRequestInput = z.infer<typeof reviewFindingRequestSchema>;
+// Generic alias: several agents (requirement review, API contract analysis, …) produce the exact
+// same { findings: [...], summary } shape destined for the shared Finding table — reuse one
+// schema rather than redefining it per agent.
+export const findingsOutputSchema = requirementReviewOutputSchema;
+
 export type RequirementReviewOutputInput = z.infer<typeof requirementReviewOutputSchema>;
 export type TestCaseGenerationOutputInput = z.infer<typeof testCaseGenerationOutputSchema>;
 export type ReviewTestCaseRequestInput = z.infer<typeof reviewTestCaseRequestSchema>;

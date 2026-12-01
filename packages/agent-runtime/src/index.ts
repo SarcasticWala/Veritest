@@ -69,3 +69,5 @@ export * from './agents/requirement-review/types';
 export * from './agents/requirement-review/heuristic';
 export * from './agents/test-case-generation/types';
 export * from './agents/test-case-generation/heuristic';
+export * from './agents/api-contract-analysis/types';
+export * from './agents/api-contract-analysis/heuristic';
