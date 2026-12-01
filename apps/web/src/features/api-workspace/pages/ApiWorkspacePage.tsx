@@ -1,12 +1,16 @@
-// @generated-by scaffold-features.mjs
+import { ComingSoonPage } from '@/shared/components/ComingSoonPage';
+
 export function ApiWorkspacePage(): JSX.Element {
   return (
-    <div>
-      <h1 className="text-xl font-semibold text-slate-900">API Workspace</h1>
-      <p className="mt-2 text-sm text-slate-500">
-        Placeholder screen — see the PRD's information architecture (Section 2) for this area's intended
-        primary screens, and the TRD's implementation sequence (Section 11) for when this gets built out.
-      </p>
-    </div>
+    <ComingSoonPage
+      title="API Workspace"
+      description="Upload or connect an OpenAPI spec and run the API Contract Analysis agent (MVP capability #3) against it — findings share the same Finding table and review flow as Requirements."
+      wave="MVP — not yet built"
+      planned={[
+        'OpenAPI spec upload and version history',
+        'Contract findings (breaking changes, missing error responses, schema drift) with the same approve/reject/edit review as Requirements',
+        'Endpoint-by-endpoint coverage view',
+      ]}
+    />
   );
 }

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../../../../common/database/prisma.service';
 import { AgentDefinition } from '../../domain/entities/agent-definition.entity';
 import {
@@ -44,7 +45,7 @@ export class PrismaAgentDefinitionRepository implements AgentDefinitionRepositor
         inputSchema: definition.inputSchema as object,
         outputSchema: definition.outputSchema as object,
         tools: definition.allowedTools,
-        modelPolicy: definition.modelPolicy,
+        modelPolicy: definition.modelPolicy as Prisma.InputJsonValue,
         enabled: definition.enabled,
       },
     });
@@ -58,7 +59,7 @@ export class PrismaAgentDefinitionRepository implements AgentDefinitionRepositor
         name: patch.name,
         version: patch.version,
         enabled: patch.enabled,
-        modelPolicy: patch.modelPolicy as object | undefined,
+        modelPolicy: patch.modelPolicy as Prisma.InputJsonValue | undefined,
       },
     });
     return AgentsMapper.toDomain(record);

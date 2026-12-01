@@ -1,12 +1,16 @@
-// @generated-by scaffold-features.mjs
+import { ComingSoonPage } from '@/shared/components/ComingSoonPage';
+
 export function RegressionReleasePage(): JSX.Element {
   return (
-    <div>
-      <h1 className="text-xl font-semibold text-slate-900">Regression & Release</h1>
-      <p className="mt-2 text-sm text-slate-500">
-        Placeholder screen — see the PRD's information architecture (Section 2) for this area's intended
-        primary screens, and the TRD's implementation sequence (Section 11) for when this gets built out.
-      </p>
-    </div>
+    <ComingSoonPage
+      title="Regression & Release"
+      description="Regression Test Selection and Release Quality Analysis — reducing the full regression suite to the tests a change actually risks, and summarizing release readiness from execution + defect data."
+      wave="Phase 2"
+      planned={[
+        'Regression Test Selection: scope a run to the tests a given change affects',
+        'Release Quality Analysis: a readiness summary from open defects, flaky tests, and recent failures',
+        'Not in the current MVP wave — the BRD proposes this as a likely first Phase 2 capability',
+      ]}
+    />
   );
 }

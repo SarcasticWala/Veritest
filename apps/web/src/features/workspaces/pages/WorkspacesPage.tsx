@@ -1,12 +1,17 @@
-// @generated-by scaffold-features.mjs
+import { ComingSoonPage } from '@/shared/components/ComingSoonPage';
+
 export function WorkspacesPage(): JSX.Element {
   return (
-    <div>
-      <h1 className="text-xl font-semibold text-slate-900">Workspaces</h1>
-      <p className="mt-2 text-sm text-slate-500">
-        Placeholder screen — see the PRD's information architecture (Section 2) for this area's intended
-        primary screens, and the TRD's implementation sequence (Section 11) for when this gets built out.
-      </p>
-    </div>
+    <ComingSoonPage
+      title="Workspaces"
+      description="The top-level tenant boundary: each workspace holds its own projects, members, and policy configuration (TRD Section 4)."
+      wave="MVP — not yet built"
+      planned={[
+        'List and switch between workspaces, with the active one reflected in the top bar',
+        'Workspace member list with role (RBAC) and status',
+        'Policy configuration: data retention, model provider defaults, approval requirements',
+        'Audit event feed scoped to the workspace',
+      ]}
+    />
   );
 }

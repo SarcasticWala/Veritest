@@ -1,12 +1,16 @@
-// @generated-by scaffold-features.mjs
+import { ComingSoonPage } from '@/shared/components/ComingSoonPage';
+
 export function SettingsPage(): JSX.Element {
   return (
-    <div>
-      <h1 className="text-xl font-semibold text-slate-900">Admin</h1>
-      <p className="mt-2 text-sm text-slate-500">
-        Placeholder screen — see the PRD's information architecture (Section 2) for this area's intended
-        primary screens, and the TRD's implementation sequence (Section 11) for when this gets built out.
-      </p>
-    </div>
+    <ComingSoonPage
+      title="Admin"
+      description="Workspace administration: members and roles, agent enablement per project, and audit trail access."
+      wave="MVP — not yet built"
+      planned={[
+        'Member list with role management (RBAC)',
+        'Per-project agent enablement — gated behind each capability’s AI evaluation (see Agent Library)',
+        'Full audit event log for the workspace',
+      ]}
+    />
   );
 }

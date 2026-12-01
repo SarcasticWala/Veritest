@@ -42,3 +42,26 @@ export interface DefectDraftDTO {
   evidenceRefs: string[];
   missingFields: string[];
 }
+
+export interface RequirementDTO {
+  id: string;
+  projectId: string;
+  externalKey?: string;
+  title: string;
+  description: string;
+  acceptanceCriteria?: string;
+  version: number;
+  status: string;
+  createdAt: string;
+}
+
+export interface AgentRunDTO {
+  id: string;
+  projectId: string;
+  agentId: string;
+  agentVersion: string;
+  status: 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled' | 'needs_review';
+  initiatedBy: string;
+  startedAt?: string;
+  finishedAt?: string;
+}

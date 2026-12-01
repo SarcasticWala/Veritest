@@ -1,12 +1,16 @@
-// @generated-by scaffold-features.mjs
+import { ComingSoonPage } from '@/shared/components/ComingSoonPage';
+
 export function ExecutionsPage(): JSX.Element {
   return (
-    <div>
-      <h1 className="text-xl font-semibold text-slate-900">Execution & Failures</h1>
-      <p className="mt-2 text-sm text-slate-500">
-        Placeholder screen — see the PRD's information architecture (Section 2) for this area's intended
-        primary screens, and the TRD's implementation sequence (Section 11) for when this gets built out.
-      </p>
-    </div>
+    <ComingSoonPage
+      title="Execution & Failures"
+      description="Ingested test execution results, and the Failure/Flaky Test Analysis agent (MVP capability #5) that triages them against historical runs."
+      wave="MVP — not yet built"
+      planned={[
+        'Execution run history by source system, build, and environment',
+        'Per-test outcome, duration, and error signature',
+        'Flaky-test detection using historical pass/fail patterns, with confidence and evidence',
+      ]}
+    />
   );
 }

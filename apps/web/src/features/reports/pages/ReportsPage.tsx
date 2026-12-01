@@ -1,12 +1,16 @@
-// @generated-by scaffold-features.mjs
+import { ComingSoonPage } from '@/shared/components/ComingSoonPage';
+
 export function ReportsPage(): JSX.Element {
   return (
-    <div>
-      <h1 className="text-xl font-semibold text-slate-900">Reports</h1>
-      <p className="mt-2 text-sm text-slate-500">
-        Placeholder screen — see the PRD's information architecture (Section 2) for this area's intended
-        primary screens, and the TRD's implementation sequence (Section 11) for when this gets built out.
-      </p>
-    </div>
+    <ComingSoonPage
+      title="Reports"
+      description="QA/Sprint Reporting: a cross-cutting summary over requirements coverage, test execution, defects, and agent usage — the analytics the PRD's 10 pilot metrics (activation, acceptance rate, time saved, …) are drawn from."
+      wave="Phase 2"
+      planned={[
+        'Requirement-to-test coverage and review-acceptance rate',
+        'Agent usage and correction-rate by capability',
+        'Exportable sprint/release summaries',
+      ]}
+    />
   );
 }

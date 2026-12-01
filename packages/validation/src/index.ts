@@ -28,5 +28,36 @@ export const agentRunRequestSchema = z.object({
   idempotencyKey: z.string().min(1),
 });
 
+export const requirementSchema = z.object({
+  projectId: z.string().min(1),
+  externalKey: z.string().optional(),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  acceptanceCriteria: z.string().optional(),
+  status: z.string().default('draft'),
+});
+
+export const reviewFindingRequestSchema = z.object({
+  reviewStatus: z.enum(['approved', 'rejected', 'edited']),
+  editedDescription: z.string().min(1).optional(),
+  editedSeverity: z.string().optional(),
+});
+
+export const requirementReviewOutputSchema = z.object({
+  findings: z.array(
+    z.object({
+      category: z.string(),
+      severity: z.enum(['low', 'medium', 'high']).optional(),
+      description: z.string().min(1),
+      confidence: z.number().min(0).max(1).optional(),
+      sourceRefs: z.array(z.object({ sourceId: z.string(), locator: z.string() })).default([]),
+    }),
+  ),
+  summary: z.string(),
+});
+
 export type FindingInput = z.infer<typeof findingSchema>;
 export type AgentRunRequestInput = z.infer<typeof agentRunRequestSchema>;
+export type RequirementInput = z.infer<typeof requirementSchema>;
+export type ReviewFindingRequestInput = z.infer<typeof reviewFindingRequestSchema>;
+export type RequirementReviewOutputInput = z.infer<typeof requirementReviewOutputSchema>;

@@ -1,2 +1,2 @@
-// @generated-by scaffold-features.mjs
 export * from './pages/RequirementsPage';
+export * from './api/requirementsApi';

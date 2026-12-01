@@ -1,9 +1,14 @@
-// @generated-by scaffold-modules.mjs
-// Requirement storage/review. Prisma model: Requirement.
-// Stub only — see apps/api/src/modules/agents for the full Clean Architecture reference pattern.
+import { Requirement } from '../entities/requirement.entity';
 
 export const REQUIREMENTS_REPOSITORY = Symbol('REQUIREMENTS_REPOSITORY');
 
+export interface RequirementFilter {
+  projectId?: string;
+}
+
+/** Port the application layer depends on; infrastructure provides the Prisma-backed adapter. */
 export interface RequirementsRepository {
-  list(): Promise<unknown[]>;
+  findById(id: string): Promise<Requirement | null>;
+  list(filter?: RequirementFilter): Promise<Requirement[]>;
+  create(requirement: Requirement): Promise<Requirement>;
 }

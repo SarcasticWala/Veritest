@@ -34,7 +34,9 @@
     "zod": "^3.23.8",
     "pino-http": "^10.3.0",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "bullmq": "^5.13.2",
+    "ioredis": "^5.4.1"
   },
   "devDependencies": {
     "@nestjs/testing": "^10.4.4",

@@ -14,3 +14,12 @@ web-build/
 .vite/
 playwright-report/
 test-results/
+
+docker-compose.override.yml
+
+# Local Claude Code / tooling state — not part of the project itself
+.claude/
+.github/agents/
+.github/hooks/
+.github/skills/
+.impeccable/

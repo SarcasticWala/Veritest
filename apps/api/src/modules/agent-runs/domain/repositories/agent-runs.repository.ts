@@ -1,9 +1,18 @@
-// @generated-by scaffold-modules.mjs
-// Agent run + step tracking. Prisma model: AgentRun / AgentRunStep.
-// Stub only — see apps/api/src/modules/agents for the full Clean Architecture reference pattern.
+import { AgentRun } from '../entities/agent-run.entity';
 
 export const AGENTRUNS_REPOSITORY = Symbol('AGENTRUNS_REPOSITORY');
 
+export interface AgentRunFilter {
+  projectId?: string;
+}
+
+/**
+ * Port the application layer depends on. Status transitions after creation (running /
+ * needs_review / failed) are owned by the worker via its own Prisma client, so this port only
+ * needs create/read.
+ */
 export interface AgentRunsRepository {
-  list(): Promise<unknown[]>;
+  findById(id: string): Promise<AgentRun | null>;
+  list(filter?: AgentRunFilter): Promise<AgentRun[]>;
+  create(run: AgentRun): Promise<AgentRun>;
 }

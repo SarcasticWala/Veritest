@@ -14,6 +14,7 @@
     "@veritest/agent-runtime": "*",
     "@veritest/model-gateway": "*",
     "@veritest/observability": "*",
+    "@veritest/validation": "*",
     "@prisma/client": "^5.19.1",
     "bullmq": "^5.13.2",
     "ioredis": "^5.4.1"

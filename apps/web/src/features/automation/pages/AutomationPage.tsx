@@ -1,12 +1,16 @@
-// @generated-by scaffold-features.mjs
+import { ComingSoonPage } from '@/shared/components/ComingSoonPage';
+
 export function AutomationPage(): JSX.Element {
   return (
-    <div>
-      <h1 className="text-xl font-semibold text-slate-900">Automation</h1>
-      <p className="mt-2 text-sm text-slate-500">
-        Placeholder screen — see the PRD's information architecture (Section 2) for this area's intended
-        primary screens, and the TRD's implementation sequence (Section 11) for when this gets built out.
-      </p>
-    </div>
+    <ComingSoonPage
+      title="Automation"
+      description="Automation Code Review (MVP capability #4): the agent reviews Playwright/Selenium/Cypress test code for flakiness risk, anti-patterns, and missing assertions."
+      wave="MVP — not yet built"
+      planned={[
+        'Upload or connect a test-code repository/diff for review',
+        'Code findings reviewed through the same Finding table as every other agent',
+        'Flakiness-risk and missing-assertion categories specific to automation code',
+      ]}
+    />
   );
 }

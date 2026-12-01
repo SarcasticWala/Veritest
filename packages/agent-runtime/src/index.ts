@@ -63,3 +63,7 @@ export class InMemoryAgentRegistry implements AgentRegistry {
     });
   }
 }
+
+export * from './jobs';
+export * from './agents/requirement-review/types';
+export * from './agents/requirement-review/heuristic';

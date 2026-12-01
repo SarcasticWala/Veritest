@@ -1,13 +1,13 @@
 import { AgentDefinition } from '../domain/entities/agent-definition.entity';
 
 export class AgentResponse {
-  id: string;
-  key: string;
-  name: string;
-  version: string;
-  domain: string;
-  wave: string;
-  enabled: boolean;
+  id!: string;
+  key!: string;
+  name!: string;
+  version!: string;
+  domain!: string;
+  wave!: string;
+  enabled!: boolean;
 
   static fromDomain(agent: AgentDefinition): AgentResponse {
     const response = new AgentResponse();
